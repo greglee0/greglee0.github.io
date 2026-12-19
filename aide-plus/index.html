@@ -34,9 +34,9 @@
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('blog-settings')||'{}');var m=s.mode||'auto';var d=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.dataset.theme=d?'dark':'light';if(s.primary)r.style.setProperty('--primary',s.primary);if(s.fontSize)r.style.setProperty('--font-size',s.fontSize+'px');r.dataset.layout=s.layout||'right';r.dataset.style=s.style||'md2';if(s.effects==='off')r.dataset.effects='off';}catch(e){}})();</script>
 <link rel="stylesheet" href="/assets/vendor/css/icons.css">
 
-<link rel="stylesheet" href="/assets/main.3fe9fe35.css">
+<link rel="stylesheet" href="/assets/main.70ab3e7a.css">
 
-<style>:root{--primary:#49b1f5;--font-size:16px;--radius:12px;--accent:var(--primary);--banner-height:60vh;}</style>
+<style>:root{--primary:#49b1f5;--font-size:16px;--radius:12px;--accent:var(--primary);--banner-height:100;}</style>
 
 </head>
 <body class="layout-changelog">
@@ -63,7 +63,7 @@
       <a href="/categories/"><b>1</b><span>分类</span></a>
     </div>
   </div>
-  <nav class="drawer-nav"><a class="drawer-link" href="/"><i class="fas fa-house" aria-hidden="true"></i><span>首页</span></a><a class="drawer-link" href="/archives/"><i class="fas fa-box-archive" aria-hidden="true"></i><span>归档</span></a><a class="drawer-link" href="/categories/"><i class="fas fa-folder-open" aria-hidden="true"></i><span>分类</span></a><a class="drawer-link" href="/tags/"><i class="fas fa-tags" aria-hidden="true"></i><span>标签</span></a><a class="drawer-link" href="/link/"><i class="fas fa-link" aria-hidden="true"></i><span>友链</span></a><div class="drawer-group"><i class="fas fa-compass" aria-hidden="true"></i><span>更多</span></div><a class="drawer-link child" href="/about/"><i class="fas fa-heart" aria-hidden="true"></i><span>关于</span></a><a class="drawer-link child" href="https://greglee.cn/" target="_blank" rel="noopener"><i class="fas fa-user" aria-hidden="true"></i><span>主页</span></a><a class="drawer-link child" href="https://plus.androidide.cn" target="_blank" rel="noopener"><i class="fab fa-android" aria-hidden="true"></i><span>AIDE+</span></a><a class="drawer-link child" href="/aide-plus/"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span>AIDE+ 更新日志</span></a><a class="drawer-link child" href="/license/"><i class="fas fa-scale-balanced" aria-hidden="true"></i><span>版权协议</span></a></nav>
+  <nav class="drawer-nav"><a class="drawer-link" href="/"><i class="fas fa-house" aria-hidden="true"></i><span>首页</span></a><a class="drawer-link" href="/archives/"><i class="fas fa-box-archive" aria-hidden="true"></i><span>归档</span></a><a class="drawer-link" href="/categories/"><i class="fas fa-folder-open" aria-hidden="true"></i><span>分类</span></a><a class="drawer-link" href="/tags/"><i class="fas fa-tags" aria-hidden="true"></i><span>标签</span></a><a class="drawer-link" href="/link/"><i class="fas fa-link" aria-hidden="true"></i><span>友链</span></a><div class="drawer-group"><i class="fas fa-compass" aria-hidden="true"></i><span>更多</span></div><a class="drawer-link child" href="/about/"><i class="fas fa-heart" aria-hidden="true"></i><span>关于</span></a><a class="drawer-link child" href="https://greglee.cn/" target="_blank" rel="noopener"><i class="fas fa-user" aria-hidden="true"></i><span>主页</span></a><a class="drawer-link child" href="https://plus.androidide.cn" target="_blank" rel="noopener"><i class="fab fa-android" aria-hidden="true"></i><span>AIDE+</span></a><a class="drawer-link child active" aria-current="page" href="/aide-plus/"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span>AIDE+ 更新日志</span></a><a class="drawer-link child" href="/license/"><i class="fas fa-scale-balanced" aria-hidden="true"></i><span>版权协议</span></a></nav>
 </aside>
 <div class="drawer-mask" data-action="drawer"></div>
 <section class="banner" id="banner" data-home="false" data-bing-background="true">
@@ -117,7 +117,7 @@
   <main class="main" id="main"><article class="card post changelog-page"><div class="post-content markdown-body"><div class="changelog-head"><p>AIDE+ 的版本更新、改进与修复记录</p><a class="btn btn-ghost" href="/aide-plus/atom.xml"><i class="fas fa-rss" aria-hidden="true"></i> 订阅更新</a></div><ol class="changelog-timeline"><li class="changelog-entry" id="release-2-3-5-8-alpha6"><div class="changelog-title"><h2>2.3.5.8-alpha6</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-18T23:50:49.000Z">2026-12-19</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha6" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><div class="changelog-body"><blockquote>
 <p>本版重点：修复编辑器“跳行”，文件改名后顶部标签不更新、标题和内容对不上，AI 改了文件编辑器还显示旧内容；emoji 不再被拆坏。</p>
 </blockquote>
-<h4 id="release-2-3-5-8-alpha6-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha6-改进" aria-hidden="true">#</a>改进</h4>
+<h4 id="release-2-3-5-8-alpha6-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha6-改进" aria-label="链接到此标题"></a>改进</h4>
 <ul>
 <li>文件在外面改动后：AI 助手、Git 等改了正在看的文件，编辑器停在原来看的位置，没变的代码上断点与折叠保留。<ul>
 <li>你也有没保存的修改时先问用哪一份，不再直接换掉；选了磁盘上的，撤销可以找回你的修改。</li>
@@ -131,7 +131,7 @@
 </li>
 <li>实体键盘：Ctrl+Home / End 到文首、文末，加 Shift 选中，Ctrl+Delete 删到下一个词；编辑区不再蒙上灰色。</li>
 </ul>
-<h4 id="release-2-3-5-8-alpha6-修复"><a class="heading-anchor" href="#release-2-3-5-8-alpha6-修复" aria-hidden="true">#</a>修复</h4>
+<h4 id="release-2-3-5-8-alpha6-修复"><a class="heading-anchor" href="#release-2-3-5-8-alpha6-修复" aria-label="链接到此标题"></a>修复</h4>
 <ul>
 <li>文件改名、移动后：顶部已打开的文件马上用新名字，点它能切过去；以前标题和内容会对不上，容易改错文件。<ul>
 <li>改了扩展名，高亮、缩进跟着换；断点、光标位置、后退记录、图片预览的标签也跟到新文件，重启后照样打开。</li>
@@ -167,7 +167,7 @@
 </ul>
 </li>
 </ul>
-</div></li><li class="changelog-entry" id="release-2-3-5-8-alpha5"><div class="changelog-title"><h2>2.3.5.8-alpha5</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-17T12:04:31.000Z">2026-12-17</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha5" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><details class="changelog-details"><summary><span>AI 助手的模型配置可以存多份并轮询使用；上下文估算更准，修复压缩后仍一直提示压缩。2.3.5.8-alpha4 没能发布，它的更新（见历史版本）也包含在本版中。</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="changelog-body"><h4 id="release-2-3-5-8-alpha5-新增"><a class="heading-anchor" href="#release-2-3-5-8-alpha5-新增" aria-hidden="true">#</a>新增</h4>
+</div></li><li class="changelog-entry" id="release-2-3-5-8-alpha5"><div class="changelog-title"><h2>2.3.5.8-alpha5</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-17T12:04:31.000Z">2026-12-17</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha5" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><details class="changelog-details"><summary><span>AI 助手的模型配置可以存多份并轮询使用；上下文估算更准，修复压缩后仍一直提示压缩。2.3.5.8-alpha4 没能发布，它的更新（见历史版本）也包含在本版中。</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="changelog-body"><h4 id="release-2-3-5-8-alpha5-新增"><a class="heading-anchor" href="#release-2-3-5-8-alpha5-新增" aria-label="链接到此标题"></a>新增</h4>
 <ul>
 <li>模型轮询：已保存的多份模型配置可以轮流使用，或在限流、额度用完、密钥失效时自动换下一个。<ul>
 <li>在“已保存的配置”或模型选择页打开“轮询”，选参与的配置和方式：每条消息轮流，或出错时切换。</li>
@@ -177,7 +177,7 @@
 </li>
 <li>模型设置：新增“另存为配置”按钮，填好一份就能直接存成命名配置，之后一键切换。</li>
 </ul>
-<h4 id="release-2-3-5-8-alpha5-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha5-改进" aria-hidden="true">#</a>改进</h4>
+<h4 id="release-2-3-5-8-alpha5-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha5-改进" aria-label="链接到此标题"></a>改进</h4>
 <ul>
 <li>AI 上下文：中文按一字约一个 token 估算，并按服务商报告的用量校正，长对话装得更多，也不再真的超出窗口。<ul>
 <li>最大输出调得很大时只预留窗口的四分之一，不再因此直接报“超出上下文”；历史很长时这次回复的上限缩到剩下的空间。</li>
@@ -185,7 +185,7 @@
 </ul>
 </li>
 </ul>
-<h4 id="release-2-3-5-8-alpha5-修复"><a class="heading-anchor" href="#release-2-3-5-8-alpha5-修复" aria-hidden="true">#</a>修复</h4>
+<h4 id="release-2-3-5-8-alpha5-修复"><a class="heading-anchor" href="#release-2-3-5-8-alpha5-修复" aria-label="链接到此标题"></a>修复</h4>
 <ul>
 <li>AI 上下文：修复压缩后占用仍显示快满、一直提示压缩的问题，占用不再把预留给回复的空间算进去。<ul>
 <li>说明和工具定义占了大半窗口、压缩腾不出空间时，不再每条消息都先压缩一次，上下文页会说明该关哪些工具或调大窗口。</li>
@@ -194,7 +194,7 @@
 </ul>
 </li>
 </ul>
-</div></details></li><li class="changelog-entry" id="release-2-3-5-8-alpha3"><div class="changelog-title"><h2>2.3.5.8-alpha3</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-14T22:22:41.000Z">2026-12-15</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha3" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><details class="changelog-details"><summary><span>插件可扩展编辑器并向 AI 提供工具，平板与首页界面重排，Kotlin 2.5 语言支持，原生工具链改用自建仓库。</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="changelog-body"><h4 id="release-2-3-5-8-alpha3-新增"><a class="heading-anchor" href="#release-2-3-5-8-alpha3-新增" aria-hidden="true">#</a>新增</h4>
+</div></details></li><li class="changelog-entry" id="release-2-3-5-8-alpha3"><div class="changelog-title"><h2>2.3.5.8-alpha3</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-14T22:22:41.000Z">2026-12-15</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha3" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><details class="changelog-details"><summary><span>插件可扩展编辑器并向 AI 提供工具，平板与首页界面重排，Kotlin 2.5 语言支持，原生工具链改用自建仓库。</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="changelog-body"><h4 id="release-2-3-5-8-alpha3-新增"><a class="heading-anchor" href="#release-2-3-5-8-alpha3-新增" aria-label="链接到此标题"></a>新增</h4>
 <ul>
 <li>插件编辑扩展：宿主 API 26 起，插件可以给已有或新语言添加语法高亮、补全候选和代码片段，也能监听文件打开、修改、保存和关闭。</li>
 <li>插件 AI 工具：宿主 API 25 起，Java 和 Lua 插件可向 AI 助手及本机 MCP 注册工具；API 27 可声明只读、写文件或执行性质并沿用相应授权规则。<ul>
@@ -206,7 +206,7 @@
 </ul>
 </li>
 </ul>
-<h4 id="release-2-3-5-8-alpha3-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha3-改进" aria-hidden="true">#</a>改进</h4>
+<h4 id="release-2-3-5-8-alpha3-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha3-改进" aria-label="链接到此标题"></a>改进</h4>
 <ul>
 <li>平板与大屏：按实际窗口尺寸重排导航、内容列、弹层和编辑器分栏，保留草稿与主要操作。<ul>
 <li>首页可直接继续上次打开的项目，彩色图标区分项目类型。没有项目时也能直接打开项目或克隆仓库。</li>
@@ -240,7 +240,7 @@
 </ul>
 </li>
 </ul>
-<h4 id="release-2-3-5-8-alpha3-修复"><a class="heading-anchor" href="#release-2-3-5-8-alpha3-修复" aria-hidden="true">#</a>修复</h4>
+<h4 id="release-2-3-5-8-alpha3-修复"><a class="heading-anchor" href="#release-2-3-5-8-alpha3-修复" aria-label="链接到此标题"></a>修复</h4>
 <ul>
 <li>Compose 预览：修复首次打开时背景异常或内容空白、再次刷新时可能闪退的问题。</li>
 <li>插件页：修复打开页面或缩小窗口时，顶部工具宫格减少列数可能导致的闪退。</li>
@@ -249,7 +249,7 @@
 </div></details></li><li class="changelog-entry" id="release-2-3-5-8-alpha2"><div class="changelog-title"><h2>2.3.5.8-alpha2</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-12T17:50:50.000Z">2026-12-13</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha2" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><div class="changelog-body"><blockquote>
 <p>本版重点：降低大项目打包内存压力、补齐插件构建扩展，以及终端环境与语言服务器修复。</p>
 </blockquote>
-<h4 id="release-2-3-5-8-alpha2-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha2-改进" aria-hidden="true">#</a>改进</h4>
+<h4 id="release-2-3-5-8-alpha2-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha2-改进" aria-label="链接到此标题"></a>改进</h4>
 <ul>
 <li>构建内存：D8 按设备可用内存调节线程数与依赖 jar 分组，内存紧张时降低并发；补充 ECJ、Kotlin 与 D8 内存日志，便于定位 OOM。</li>
 <li>插件构建：宿主 API 24 支持追加源码目录、回填构建脚本值与自定义任务执行；应用保护改为独立插件，保留原模块配置。</li>
@@ -258,7 +258,7 @@
 <li>编辑与预览：补齐 Web 项目内预览与代码切换、网页调试面板兼容；Material 配色支持更多导出与预览方式。</li>
 <li>更新下载：应用更新可单独选择直连或已配置的代理，失败时回退直连。</li>
 </ul>
-</div></li><li class="changelog-entry" id="release-2-3-5-8-alpha1"><div class="changelog-title"><h2>2.3.5.8-alpha1</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-12T02:09:15.000Z">2026-12-12</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha1" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><details class="changelog-details"><summary><span>断点调试重做、插件语言的输入与格式化、按语言服务器能力显示的命令、跳转弹窗、后台一键安装与下载管理、Linux 环境改用 uProot 提速。</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="changelog-body"><h4 id="release-2-3-5-8-alpha1-新增"><a class="heading-anchor" href="#release-2-3-5-8-alpha1-新增" aria-hidden="true">#</a>新增</h4>
+</div></li><li class="changelog-entry" id="release-2-3-5-8-alpha1"><div class="changelog-title"><h2>2.3.5.8-alpha1</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-12T02:09:15.000Z">2026-12-12</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha1" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><details class="changelog-details"><summary><span>断点调试重做、插件语言的输入与格式化、按语言服务器能力显示的命令、跳转弹窗、后台一键安装与下载管理、Linux 环境改用 uProot 提速。</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="changelog-body"><h4 id="release-2-3-5-8-alpha1-新增"><a class="heading-anchor" href="#release-2-3-5-8-alpha1-新增" aria-label="链接到此标题"></a>新增</h4>
 <ul>
 <li>断点调试重做：Android 9 起的 Gradle 应用改用系统调试器，任何可调试变体都能停，Java、Kotlin 都行，不再插桩。<ul>
 <li>条件断点、每几次停一次、只停一次、不停只输出日志；异常断点与字段断点（被读或被改时停）；长按行号栏的断点可编辑，停用的画成淡色。</li>
@@ -315,7 +315,7 @@
 </ul>
 </li>
 </ul>
-<h4 id="release-2-3-5-8-alpha1-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha1-改进" aria-hidden="true">#</a>改进</h4>
+<h4 id="release-2-3-5-8-alpha1-改进"><a class="heading-anchor" href="#release-2-3-5-8-alpha1-改进" aria-label="链接到此标题"></a>改进</h4>
 <ul>
 <li>补全：语言服务器给出的函数、方法补上括号，光标在括号里，没有参数时在括号后；导入语句、装饰器与声明处不加。<ul>
 <li>设置 › 语言 › 补全函数时加括号 可关闭。</li>
@@ -364,7 +364,7 @@
 </ul>
 </li>
 </ul>
-<h4 id="release-2-3-5-8-alpha1-修复"><a class="heading-anchor" href="#release-2-3-5-8-alpha1-修复" aria-hidden="true">#</a>修复</h4>
+<h4 id="release-2-3-5-8-alpha1-修复"><a class="heading-anchor" href="#release-2-3-5-8-alpha1-修复" aria-label="链接到此标题"></a>修复</h4>
 <ul>
 <li>问题修复：输入法打不出大写、折叠后跳屏、刷新文件浏览器时偶发闪退、Shizuku 反复要授权与命令进程不退出、Root chroot 起不来、依赖下载里出现 file:/.m2/repository 等。<ul>
 <li>编辑器：部分手机（系统报告有硬件键盘）上用 Gboard 等输入法打不出大写字母，Shift 与联想的大写都被改成小写；现在照输入法给的输入。</li>
@@ -383,7 +383,7 @@
 </ul>
 </li>
 </ul>
-</div></details></li><li class="changelog-entry" id="release-2-3-5-7-alpha12"><div class="changelog-title"><h2>2.3.5.7-alpha12</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-03T21:35:33.000Z">2026-12-04</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.7-alpha12" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><details class="changelog-details"><summary><span>Node.js / Python / Go / Rust 等脚本项目、编辑器快捷工具栏、可视化布局编辑与 Git 页面、插件语言服务器，以及 AI 助手的最高权限与手机操控。</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="changelog-body"><h4 id="release-2-3-5-7-alpha12-新增"><a class="heading-anchor" href="#release-2-3-5-7-alpha12-新增" aria-hidden="true">#</a>新增</h4>
+</div></details></li><li class="changelog-entry" id="release-2-3-5-7-alpha12"><div class="changelog-title"><h2>2.3.5.7-alpha12</h2><div class="changelog-meta"><span class="badge">预览版</span><time datetime="2026-12-03T21:35:33.000Z">2026-12-04</time><a href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.7-alpha12" target="_blank" rel="noopener">查看版本 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div><details class="changelog-details"><summary><span>Node.js / Python / Go / Rust 等脚本项目、编辑器快捷工具栏、可视化布局编辑与 Git 页面、插件语言服务器，以及 AI 助手的最高权限与手机操控。</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="changelog-body"><h4 id="release-2-3-5-7-alpha12-新增"><a class="heading-anchor" href="#release-2-3-5-7-alpha12-新增" aria-label="链接到此标题"></a>新增</h4>
 <ul>
 <li>脚本项目：Node.js、Dart / Flutter、PHP、Python、Go、Rust 项目的文件夹（有 package.json、go.mod、Cargo.toml 等）可直接打开运行。<ul>
 <li>运行按钮在所选终端环境里执行 npm start、dart run、php -S、python3 main.py、go run .、cargo run 等，依赖没装时先安装；运行菜单可单独“安装依赖”，Flutter 另有构建调试 APK。</li>
@@ -441,7 +441,7 @@
 </ul>
 </li>
 </ul>
-<h4 id="release-2-3-5-7-alpha12-改进"><a class="heading-anchor" href="#release-2-3-5-7-alpha12-改进" aria-hidden="true">#</a>改进</h4>
+<h4 id="release-2-3-5-7-alpha12-改进"><a class="heading-anchor" href="#release-2-3-5-7-alpha12-改进" aria-label="链接到此标题"></a>改进</h4>
 <ul>
 <li>Kotlin 与 Java：Kotlin 补全、整理导入、提取变量、内联提示更完整，Java 认识 record、文本块、switch 表达式等新语法。<ul>
 <li>Kotlin 补全新增成员引用（Account::greet）、this@ / return@ 标签、字符串里的 $name、package 行与以包名开头的写法；可空值后按 . 自动改成 ?.，单方法接口参数补全成 name { }，废弃声明带删除线并排在后面。</li>
@@ -626,7 +626,7 @@
 </ul>
 </li>
 </ul>
-<h4 id="release-2-3-5-7-alpha12-修复"><a class="heading-anchor" href="#release-2-3-5-7-alpha12-修复" aria-hidden="true">#</a>修复</h4>
+<h4 id="release-2-3-5-7-alpha12-修复"><a class="heading-anchor" href="#release-2-3-5-7-alpha12-修复" aria-label="链接到此标题"></a>修复</h4>
 <ul>
 <li>稳定性与安全：修复启动后运行按钮一直灰、超大选区复制崩溃、LogCat 选择文字反复弹出操作栏、Linux 环境 apt 装包失败等问题，外部应用不能再借终端执行命令。<ul>
 <li>布局设计器、Compose 预览和运行的程序放到单独的进程，崩溃、死循环或 System.exit 不再退出整个应用，没保存的布局可以恢复；网页崩溃显示重试。预览的单独进程可在设置 › 界面 › 布局设计器里关闭。</li>
@@ -787,9 +787,9 @@
 
 <div class="lightbox" id="lightbox" hidden><img alt=""></div>
 <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
-<script>window.BLOG_CONFIG={"root":"/","url":"https://blog.greglee.cn","title":"Greglee's Blog","since":2025,"appearance":{"mode":"auto","primary":"#49b1f5","style":"md2","palette":["#49b1f5","#ff7a7a","#7c5cff","#2ec4b6","#f4a261","#e84393"],"fontSize":16,"layout":"right","codeMaxLines":25},"music":{"enable":true,"defaultOn":false,"cdn":"/vendor","server":"netease","type":"playlist","id":"8152976493","fixed":true,"autoplay":false,"order":"list","lrc":true,"mini":true},"banner":{"typewriter":true,"hitokoto":true,"bing":{"enable":true,"api":"/bing.json"}},"features":{"search":true,"dark_toggle":true,"settings_panel":true,"reading_progress":true,"back_to_top":true,"code_copy":true,"lightbox":true,"prefetch":true,"welcome":true,"cookie_notice":true,"devtools_tip":true,"copy_tip":true,"lazyload":true,"external_link_blank":true},"comments":{"provider":"waline","waline":{"server_url":"https://waline-talk.blog.greglee.cn/","pageview":true,"emoji":["/vendor/@waline/emojis@1.1.0/weibo"],"meta":["nick","mail","link"],"login":"enable","page_size":10},"giscus":{"repo":"","repo_id":"","category":"Announcements","category_id":"","mapping":"pathname"}},"i18n":{"js_copy":"复制","js_copied":"复制成功","js_copy_failed":"复制失败，请手动复制","js_expand":"展开代码","js_collapse":"收起代码","js_runtime":"本站已运行 {d} 天 {h} 小时 {m} 分 {s} 秒","js_days":"{d} 天","js_search_empty":"没有找到相关内容，换个关键词试试？","js_search_loading":"正在加载搜索索引…","js_search_count":"找到 {count} 条结果","js_welcome":"欢迎来到铭记的小窝～","js_welcome_from":"欢迎来自 {site} 的朋友！","js_cookie":"本站文章采用 CC BY-NC-SA 4.0 协议，转载请注明出处。","js_cookie_action":"查看协议","js_devtools":"已打开开发者模式，请遵守开源协议！","js_copy_tip":"复制成功，转载请注明出处～","js_dark_on":"已切换为深色模式","js_light_on":"已切换为浅色模式","js_link_copied":"链接已复制到剪贴板","js_comment_failed":"评论加载失败，请稍后重试","js_settings_reset":"已恢复默认设置","js_search_failed":"搜索索引加载失败","js_retry":"重试","js_music_enable":"开启背景音乐","js_music_disable":"关闭背景音乐","js_music_play":"播放","js_music_pause":"暂停","js_music_expand":"展开播放器","js_music_collapse":"收起播放器","js_music_previous":"上一首","js_music_next":"下一首","js_music_playlist":"歌单","js_music_lyrics":"歌词","js_music_order":"切换播放顺序","js_music_loop":"切换循环模式","js_music_volume":"音量","js_music_seek":"播放进度","js_music_failed":"音源暂时无法播放，已暂停。请稍后重试或手动选择其他歌曲。"},"wordMilestones":[{"k":0,"text":"还在努力更新中… 加油！"},{"k":50,"text":"好像写完一本 埃克苏佩里 的《小王子》了啊"},{"k":70,"text":"好像写完一本 鲁迅 的《呐喊》了啊"},{"k":90,"text":"好像写完一本 林海音 的《城南旧事》了啊"},{"k":100,"text":"好像写完一本 马克·吐温 的《王子与乞丐》了啊"},{"k":110,"text":"好像写完一本 鲁迅 的《彷徨》了啊"},{"k":120,"text":"好像写完一本 余华 的《活着》了啊"},{"k":130,"text":"好像写完一本 曹禺 的《雷雨》了啊"},{"k":140,"text":"好像写完一本 史铁生 的《宿命的写作》了啊"},{"k":150,"text":"好像写完一本 伯内特 的《秘密花园》了啊"},{"k":160,"text":"好像写完一本 曹禺 的《日出》了啊"},{"k":170,"text":"好像写完一本 马克·吐温 的《汤姆·索亚历险记》了啊"},{"k":180,"text":"好像写完一本 沈从文 的《边城》了啊"},{"k":190,"text":"好像写完一本 亚米契斯 的《爱的教育》了啊"},{"k":200,"text":"好像写完一本 巴金 的《寒夜》了啊"},{"k":210,"text":"好像写完一本 东野圭吾 的《解忧杂货店》了啊"},{"k":220,"text":"好像写完一本 莫泊桑 的《一生》了啊"},{"k":230,"text":"好像写完一本 简·奥斯汀 的《傲慢与偏见》了啊"},{"k":250,"text":"好像写完一本 钱钟书 的《围城》了啊"},{"k":280,"text":"好像写完一本 张炜 的《古船》了啊"},{"k":300,"text":"好像写完一本 茅盾 的《子夜》了啊"},{"k":310,"text":"好像写完一本 阿来 的《尘埃落定》了啊"},{"k":320,"text":"好像写完一本 艾米莉·勃朗特 的《呼啸山庄》了啊"},{"k":340,"text":"好像写完一本 雨果 的《巴黎圣母院》了啊"},{"k":350,"text":"好像写完一本 东野圭吾 的《白夜行》了啊"},{"k":360,"text":"好像写完一本我国著名的 四大名著 了！！！"}]};</script>
-<script src="/assets/main.e714e942.js" defer></script>
-<script src="/js/custom.js?v=d6916dcc" defer></script>
+<script>window.BLOG_CONFIG={"root":"/","url":"https://blog.greglee.cn","title":"Greglee's Blog","since":2025,"appearance":{"mode":"auto","primary":"#49b1f5","style":"md2","palette":["#49b1f5","#ff7a7a","#7c5cff","#2ec4b6","#f4a261","#e84393"],"fontSize":16,"layout":"right","codeMaxLines":25},"music":{"enable":true,"defaultOn":false,"cdn":"/vendor","api":"https://api.injahow.cn/meting/","server":"netease","type":"playlist","id":"8152976493","fixed":true,"autoplay":false,"order":"list","lrc":true,"mini":true},"banner":{"typewriter":true,"hitokoto":true,"bing":{"enable":true,"api":"/bing.json"}},"features":{"soft_nav":true,"search":true,"dark_toggle":true,"settings_panel":true,"reading_progress":true,"back_to_top":true,"code_copy":true,"lightbox":true,"prefetch":true,"welcome":true,"cookie_notice":true,"devtools_tip":true,"copy_tip":true,"lazyload":true,"external_link_blank":true},"comments":{"provider":"waline","waline":{"server_url":"https://waline-talk.blog.greglee.cn/","pageview":true,"emoji":["/vendor/@waline/emojis@1.1.0/weibo"],"meta":["nick","mail","link"],"login":"enable","page_size":10},"giscus":{"repo":"","repo_id":"","category":"Announcements","category_id":"","mapping":"pathname"}},"i18n":{"js_copy":"复制","js_copied":"复制成功","js_copy_failed":"复制失败，请手动复制","js_expand":"展开代码","js_collapse":"收起代码","js_runtime":"本站已运行 {d} 天 {h} 小时 {m} 分 {s} 秒","js_days":"{d} 天","js_search_empty":"没有找到相关内容，换个关键词试试？","js_search_loading":"正在加载搜索索引…","js_search_count":"找到 {count} 条结果","js_welcome":"欢迎来到铭记的小窝～","js_welcome_from":"欢迎来自 {site} 的朋友！","js_cookie":"本站文章采用 CC BY-NC-SA 4.0 协议，转载请注明出处。","js_cookie_action":"查看协议","js_devtools":"已打开开发者模式，请遵守开源协议！","js_copy_tip":"复制成功，转载请注明出处～","js_dark_on":"已切换为深色模式","js_light_on":"已切换为浅色模式","js_link_copied":"链接已复制到剪贴板","js_comment_failed":"评论加载失败，请稍后重试","js_settings_reset":"已恢复默认设置","js_search_failed":"搜索索引加载失败","js_retry":"重试","js_music_enable":"开启背景音乐","js_music_disable":"关闭背景音乐","js_music_play":"播放","js_music_pause":"暂停","js_music_expand":"展开播放器","js_music_collapse":"收起播放器","js_music_previous":"上一首","js_music_next":"下一首","js_music_playlist":"歌单","js_music_lyrics":"歌词","js_music_order":"切换播放顺序","js_music_loop":"切换循环模式","js_music_volume":"音量","js_music_seek":"播放进度","js_music_failed":"连续多首歌曲无法播放，已暂停。可以在歌单里换一首试试。","js_nav_loading":"正在加载页面…","js_nav_failed":"页面加载失败，正在打开完整页面","js_nav_loaded":"已切换到 {title}"},"wordMilestones":[{"k":0,"text":"还在努力更新中… 加油！"},{"k":50,"text":"好像写完一本 埃克苏佩里 的《小王子》了啊"},{"k":70,"text":"好像写完一本 鲁迅 的《呐喊》了啊"},{"k":90,"text":"好像写完一本 林海音 的《城南旧事》了啊"},{"k":100,"text":"好像写完一本 马克·吐温 的《王子与乞丐》了啊"},{"k":110,"text":"好像写完一本 鲁迅 的《彷徨》了啊"},{"k":120,"text":"好像写完一本 余华 的《活着》了啊"},{"k":130,"text":"好像写完一本 曹禺 的《雷雨》了啊"},{"k":140,"text":"好像写完一本 史铁生 的《宿命的写作》了啊"},{"k":150,"text":"好像写完一本 伯内特 的《秘密花园》了啊"},{"k":160,"text":"好像写完一本 曹禺 的《日出》了啊"},{"k":170,"text":"好像写完一本 马克·吐温 的《汤姆·索亚历险记》了啊"},{"k":180,"text":"好像写完一本 沈从文 的《边城》了啊"},{"k":190,"text":"好像写完一本 亚米契斯 的《爱的教育》了啊"},{"k":200,"text":"好像写完一本 巴金 的《寒夜》了啊"},{"k":210,"text":"好像写完一本 东野圭吾 的《解忧杂货店》了啊"},{"k":220,"text":"好像写完一本 莫泊桑 的《一生》了啊"},{"k":230,"text":"好像写完一本 简·奥斯汀 的《傲慢与偏见》了啊"},{"k":250,"text":"好像写完一本 钱钟书 的《围城》了啊"},{"k":280,"text":"好像写完一本 张炜 的《古船》了啊"},{"k":300,"text":"好像写完一本 茅盾 的《子夜》了啊"},{"k":310,"text":"好像写完一本 阿来 的《尘埃落定》了啊"},{"k":320,"text":"好像写完一本 艾米莉·勃朗特 的《呼啸山庄》了啊"},{"k":340,"text":"好像写完一本 雨果 的《巴黎圣母院》了啊"},{"k":350,"text":"好像写完一本 东野圭吾 的《白夜行》了啊"},{"k":360,"text":"好像写完一本我国著名的 四大名著 了！！！"}]};</script>
+<script src="/assets/main.942e3edf.js" defer></script>
+<script src="/js/custom.js?v=6784fbb4" defer></script>
 
 
 </body>

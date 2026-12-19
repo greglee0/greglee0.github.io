@@ -14,27 +14,27 @@
     <published>2026-01-23T04:13:33.000Z</published>
     <updated>2026-01-23T04:13:33.000Z</updated>
     <summary>Hexo搭建的博客无了~~~ 然后现在重新搭建一下，记录一下改的东西 需要安装 Nodejs 我目前使用的安装器是 yarn ，这个是可以换的 安装Hexo+Butterfly Hexo文档: https://hexo.io/ Butterfly文档: https://butterfly.js.org/ 安装 初始化 …</summary>
-    <content type="html"><![CDATA[<h1 id="hexo搭建的博客无了"><a class="heading-anchor" href="#hexo搭建的博客无了" aria-hidden="true">#</a>Hexo搭建的博客无了~~~</h1>
+    <content type="html"><![CDATA[<h1 id="hexo搭建的博客无了">Hexo搭建的博客无了~~~</h1>
 <p>然后现在重新搭建一下，记录一下改的东西
 需要安装<a href="https://nodejs.org/" target="_blank" rel="noopener external nofollow">Nodejs</a>
 我目前使用的安装器是<code>yarn</code>，这个是可以换的</p>
-<h2 id="安装hexobutterfly"><a class="heading-anchor" href="#安装hexobutterfly" aria-hidden="true">#</a>安装Hexo+Butterfly</h2>
+<h2 id="安装hexobutterfly">安装Hexo+Butterfly</h2>
 <p>Hexo文档: <a href="https://hexo.io/" target="_blank" rel="noopener external nofollow">https://hexo.io/</a>
 Butterfly文档: <a href="https://butterfly.js.org/" target="_blank" rel="noopener external nofollow">https://butterfly.js.org/</a></p>
-<h3 id="安装"><a class="heading-anchor" href="#安装" aria-hidden="true">#</a>安装</h3>
+<h3 id="安装">安装</h3>
 <figure class="code-block" data-lang="shell" data-lines="1"><pre><code class="hljs language-shell">npm install -g hexo-cli</code></pre></figure>
-<h3 id="初始化"><a class="heading-anchor" href="#初始化" aria-hidden="true">#</a>初始化</h3>
+<h3 id="初始化">初始化</h3>
 <figure class="code-block" data-lang="shell" data-lines="2"><pre><code class="hljs language-shell">hexo init
 git clone -b master https://github.com/jerryc127/hexo-theme-butterfly.git themes/butterfly</code></pre></figure>
-<h3 id="使用主题"><a class="heading-anchor" href="#使用主题" aria-hidden="true">#</a>使用主题</h3>
+<h3 id="使用主题">使用主题</h3>
 <p>修改<code>_config.yml</code>文件</p>
 <figure class="code-block" data-lang="yml" data-lines="1"><pre><code class="hljs language-yml"><span class="hljs-attr">theme:</span> <span class="hljs-string">butterfly</span></code></pre></figure>
-<h3 id="pug文件错误"><a class="heading-anchor" href="#pug文件错误" aria-hidden="true">#</a>pug文件错误</h3>
+<h3 id="pug文件错误">pug文件错误</h3>
 <figure class="code-block" data-lang="shell" data-lines="1"><pre><code class="hljs language-shell">yarn add hexo-renderer-pug hexo-renderer-stylus</code></pre></figure>
 <p>更多配置看上面的文档链接</p>
-<h2 id="一些基础配置"><a class="heading-anchor" href="#一些基础配置" aria-hidden="true">#</a>一些基础配置</h2>
+<h2 id="一些基础配置">一些基础配置</h2>
 <p>不要显示顶部图，直接配置<code>disable_top_img: true</code></p>
-<h2 id="首先就是帖子链接的问题"><a class="heading-anchor" href="#首先就是帖子链接的问题" aria-hidden="true">#</a>首先就是帖子链接的问题</h2>
+<h2 id="首先就是帖子链接的问题">首先就是帖子链接的问题</h2>
 <p>安装: <a href="https://github.com/ohroy/hexo-abbrlink" target="_blank" rel="noopener external nofollow">https://github.com/ohroy/hexo-abbrlink</a></p>
 <figure class="code-block" data-lang="shell" data-lines="1"><pre><code class="hljs language-shell">yarn add hexo-abbrlink</code></pre></figure>
 <p>修改<code>_config.yml</code>文件，例子如下：</p>
@@ -49,9 +49,9 @@ git clone -b master https://github.com/jerryc127/hexo-theme-butterfly.git themes
 <span class="hljs-attr">pretty_urls:</span>
   <span class="hljs-attr">trailing_index:</span> <span class="hljs-literal">false</span> <span class="hljs-comment"># Set to false to remove trailing &#x27;index.html&#x27; from permalinks</span>
   <span class="hljs-attr">trailing_html:</span> <span class="hljs-literal">false</span> <span class="hljs-comment"># Set to false to remove trailing &#x27;.html&#x27; from permalinks</span></code></pre></figure>
-<h2 id="字数统计"><a class="heading-anchor" href="#字数统计" aria-hidden="true">#</a>字数统计</h2>
+<h2 id="字数统计">字数统计</h2>
 <figure class="code-block" data-lang="shell" data-lines="1"><pre><code class="hljs language-shell">yarn add hexo-wordcount</code></pre></figure>
-<h2 id="f12提示"><a class="heading-anchor" href="#f12提示" aria-hidden="true">#</a>F12提示</h2>
+<h2 id="f12提示">F12提示</h2>
 <figure class="code-block" data-lang="js" data-lines="61"><pre><code class="hljs language-js"><span class="hljs-comment">// F12提示</span>
 (<span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
     <span class="hljs-string">&#x27;use strict&#x27;</span>;

@@ -13,6 +13,12 @@
   let lockedScrollY = 0;
   let activeOverlay = null;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let pageController = null;
+  let navigationController = null;
+  let navigationProgressTimer = null;
+  let scrollSaveTimer = null;
+  let lastNavigationPath = location.pathname + location.search;
+  const pageState = { comment: null, footerTimer: null, reveal: null, banner: null };
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 
@@ -265,7 +271,7 @@
   /* ---------------- 导航与滚动 ---------------- */
 
   /** 滚动时：导航栏变实色 / 向下滚动隐藏、阅读进度、回到顶部按钮、目录高亮 */
-  function initScroll() {
+  function initScroll(signal = pageController?.signal) {
     const nav = $('#site-nav');
     const banner = $('#banner');
     const bar = $('#progress-bar');
@@ -276,6 +282,7 @@
     let ticking = false;
 
     const update = () => {
+      if (signal?.aborted) { ticking = false; return; }
       if (activeOverlay) { ticking = false; return; }
       const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -296,7 +303,7 @@
         ticking = true;
         requestAnimationFrame(update);
       }
-    }, { passive: true });
+    }, { passive: true, signal });
     update();
   }
 
@@ -328,18 +335,19 @@
   /* ---------------- 横幅 ---------------- */
 
   /** 设置首页副标题，并为未指定封面的横幅加载 Bing 壁纸。 */
-  async function initBanner() {
+  async function initBanner(signal = pageController?.signal) {
     const banner = $('#banner');
     if (!banner) return;
-    if (banner.dataset.bingBackground === 'true') initBing(banner);
+    if (banner.dataset.bingBackground === 'true') initBing(banner, signal);
     if (banner.dataset.home !== 'true') return;
     const el = $('#subtitle');
     if (!el) return;
     const texts = [el.dataset.text];
     if (CONFIG.banner.hitokoto) {
       try {
-        const res = await fetch('https://v1.hitokoto.cn/?encode=json', { cache: 'no-store' });
+        const res = await fetch('https://v1.hitokoto.cn/?encode=json', { cache: 'no-store', signal });
         const data = await res.json();
+        if (signal?.aborted || !el.isConnected) return;
         if (data && data.hitokoto) texts.push(data.hitokoto);
       } catch { /* 网络失败时只显示站点副标题 */ }
     }
@@ -347,14 +355,14 @@
       el.textContent = texts[texts.length - 1];
       return;
     }
-    typewriter(el, texts);
+    typewriter(el, texts, signal);
   }
 
   /**
    * 首屏由 HTML 输出；交互时读取索引，切换和当日选择使用同一组 picture 候选。
    * @param {HTMLElement} banner 横幅
    */
-  function initBing(banner) {
+  function initBing(banner, signal = pageController?.signal) {
     const cfg = CONFIG.banner?.bing || {};
     let picture = $('.banner-picture', banner);
     if (!cfg.enable || !cfg.api || !picture) return;
@@ -364,6 +372,7 @@
     let pending;
     let sequence = 0;
     let candidate;
+    signal?.addEventListener('abort', () => { sequence += 1; candidate?.remove(); candidate = null; }, { once: true });
     const prev = bar && $('[data-bing="prev"]', bar);
     const next = bar && $('[data-bing="next"]', bar);
     const isZh = document.documentElement.lang.startsWith('zh');
@@ -389,7 +398,8 @@
     /** 首次交互才请求列表并合并请求，保留不在新索引里的当日选择。 */
     const loadList = () => {
       if (list) return Promise.resolve(list);
-      if (!pending) pending = fetch(cfg.api).then((response) => response.ok ? response.json() : null).then((data) => {
+      if (!pending) pending = fetch(cfg.api, { signal }).then((response) => response.ok ? response.json() : null).then((data) => {
+        if (signal?.aborted) return null;
         const images = data?.version === 1 && Array.isArray(data.images) ? data.images.map(clean).filter(Boolean) : [];
         if (!images.length) return null;
         list = images.some((item) => item.base === current.base) ? images : [current, ...images];
@@ -459,10 +469,10 @@
       if (item) show(item);
     };
     if (bar) {
-      bar.addEventListener('pointerenter', loadList, { once: true });
-      bar.addEventListener('focusin', loadList, { once: true });
-      prev.addEventListener('click', () => move(-1));
-      next.addEventListener('click', () => move(1));
+      bar.addEventListener('pointerenter', loadList, { once: true, signal });
+      bar.addEventListener('focusin', loadList, { once: true, signal });
+      prev.addEventListener('click', () => move(-1), { signal });
+      next.addEventListener('click', () => move(1), { signal });
     }
   }
 
@@ -471,11 +481,15 @@
    * @param {HTMLElement} el 目标元素
    * @param {string[]} texts 文本列表
    */
-  function typewriter(el, texts) {
+  function typewriter(el, texts, signal = pageController?.signal) {
     let index = 0;
     let pos = 0;
     let deleting = false;
+    let timer = null;
+    const later = (delay) => { timer = setTimeout(tick, delay); };
+    signal?.addEventListener('abort', () => { if (timer) clearTimeout(timer); }, { once: true });
     const tick = () => {
+      if (signal?.aborted || !el.isConnected) return;
       if (reducedMotion.matches || root.dataset.effects === 'off') {
         el.textContent = texts[texts.length - 1];
         return;
@@ -484,17 +498,17 @@
       el.textContent = text.slice(0, pos);
       if (!deleting && pos < text.length) {
         pos += 1;
-        setTimeout(tick, 110);
+        later(110);
       } else if (!deleting && index < texts.length - 1) {
         deleting = true;
-        setTimeout(tick, 1800);
+        later(1800);
       } else if (deleting && pos > 0) {
         pos -= 1;
-        setTimeout(tick, 45);
+        later(45);
       } else if (deleting) {
         deleting = false;
         index += 1;
-        setTimeout(tick, 300);
+        later(300);
       }
     };
     el.textContent = '';
@@ -503,7 +517,7 @@
 
   /* ---------------- 文章内容增强 ---------------- */
 
-  /** 代码块：语言标签、复制按钮、超长折叠 */
+  /** 代码块：语言标签、复制按钮、超长折叠；会改变页面高度，必须在恢复滚动位置之前执行。 */
   function initCodeBlocks() {
     const maxLines = (CONFIG.appearance && CONFIG.appearance.codeMaxLines) || 0;
     $$('.code-block').forEach((block) => {
@@ -578,10 +592,11 @@
   }
 
   /** 列表卡片进入视口时的渐入动画 */
-  function initReveal() {
+  function initReveal(signal = pageController?.signal) {
     const items = $$('.post-card, .post-nav, .related, .comments, .flink-group, .timeline-year');
     if (!('IntersectionObserver' in window) || root.dataset.effects === 'off' || reducedMotion.matches) return;
     const io = new IntersectionObserver((entries) => {
+      if (signal?.aborted) return;
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
@@ -589,6 +604,8 @@
         }
       });
     }, { rootMargin: '0px 0px -40px' });
+    pageState.reveal = io;
+    signal?.addEventListener('abort', () => io.disconnect(), { once: true });
     items.forEach((el) => {
       if (el.getBoundingClientRect().top > window.innerHeight) {
         el.classList.add('reveal');
@@ -741,6 +758,9 @@
 
   /* ---------------- 评论 ---------------- */
 
+  const SITE_PAGEVIEW = '.waline-pageview-count[data-path="/"]';
+  const POST_PAGEVIEW = '.waline-pageview-count:not([data-path="/"])';
+
   /**
    * 动态加载外部脚本。
    * @param {string} src 脚本地址
@@ -762,7 +782,7 @@
    * 动态加载样式表。
    * @param {string} href 样式地址
    */
-  function loadStyle(href) {
+  function loadStyle(href, beforeMain = false) {
     const existing = $$('link[rel="stylesheet"]').find((link) => link.href === href);
     if (existing) return existing.loadPromise || Promise.resolve(true);
     const link = document.createElement('link');
@@ -772,13 +792,52 @@
       link.onload = () => resolve(true);
       link.onerror = () => { link.remove(); resolve(false); };
     });
-    document.head.appendChild(link);
+    if (beforeMain) {
+      const main = $$('link[rel="stylesheet"]').find((item) => /\/assets\/main(?:\.[^/]+)?\.css(?:$|[?#])/.test(item.getAttribute('href') || ''));
+      if (main) document.head.insertBefore(link, main);
+      else document.head.appendChild(link);
+    } else document.head.appendChild(link);
     return link.loadPromise;
   }
 
   /* ---------------- 音乐 ---------------- */
 
-  const musicState = { host: null, ap: null, resources: null, observer: null, cancelStart: null, initialized: false, playRequested: false };
+  const MUSIC_STATE_KEY = 'blog-music-state';
+  const musicState = { host: null, ap: null, resources: null, observer: null, cancelStart: null, initialized: false, playRequested: false, saveTimer: null, restored: false };
+
+  /** 保存当前歌曲与进度，供整页刷新后恢复。 */
+  function saveMusicState() {
+    const { ap } = musicState;
+    if (!ap || !musicEnabled()) return;
+    const audio = ap.list?.audios?.[ap.list.index];
+    if (!audio) return;
+    const identity = audio.id || audio.url || audio.name;
+    if (!identity) return;
+    try {
+      sessionStorage.setItem(MUSIC_STATE_KEY, JSON.stringify({
+        playlist: String(CONFIG.music.id), song: String(identity), time: Number(ap.audio.currentTime) || 0,
+        playing: !ap.audio.paused && !ap.audio.ended,
+      }));
+    } catch { /* 存储不可用时忽略 */ }
+  }
+
+  /** 读取并应用刷新前保存的歌曲位置；自动播放失败时保持暂停。 */
+  function restoreMusicState(ap) {
+    if (musicState.restored || !musicEnabled()) return;
+    musicState.restored = true;
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(MUSIC_STATE_KEY) || 'null'); } catch { saved = null; }
+    if (!saved || String(saved.playlist) !== String(CONFIG.music.id)) return;
+    const index = ap.list.audios.findIndex((item) => String(item.id || item.url || item.name) === String(saved.song));
+    if (index < 0) return;
+    if (index !== ap.list.index) ap.list.switch(index);
+    const { audio } = ap;
+    const seek = () => {
+      if (ap.list.index === index && saved.time > 0 && saved.time < audio.duration) audio.currentTime = saved.time;
+    };
+    audio.addEventListener('loadedmetadata', seek, { once: true });
+    if (saved.playing) audio.play().catch(() => {});
+  }
 
   /** 优先使用访客选择，首次来访使用站点的背景音乐默认开关。 */
   function musicEnabled() {
@@ -848,16 +907,35 @@
     updateMusicLyrics();
   }
 
-  /** 为原生控件补充键盘操作与本地化名称；捕获音源错误，阻止原生定时切歌反复请求失败音源。 */
-  function enhanceMusicPlayer(ap, host) {
-    musicState.ap = ap;
-    if (!musicLyricsEnabled()) ap.lrc?.hide();
+  /**
+   * 音源失败时立即换下一首，连续失败过多才停下提示。歌单里受版权限制的歌曲很多，
+   * 原生处理会每隔两秒无限重试，这里用次数上限避免持续请求。
+   */
+  function handleMusicErrors(ap) {
+    const limit = Math.min(10, ap.list.audios.length);
+    let failures = 0;
+    ap.audio.addEventListener('playing', () => { failures = 0; });
     ap.audio.addEventListener('error', (event) => {
       event.stopImmediatePropagation();
+      failures += 1;
+      if (failures < limit) {
+        ap.pause();
+        ap.skipForward();
+        ap.play();
+        return;
+      }
+      failures = 0;
       ap.pause();
       updateMusicPlayer();
       toast(t('music_failed'), { duration: 6000 });
     }, true);
+  }
+
+  /** 为原生控件补充键盘操作与本地化名称。 */
+  function enhanceMusicPlayer(ap, host) {
+    musicState.ap = ap;
+    if (!musicLyricsEnabled()) ap.lrc?.hide();
+    handleMusicErrors(ap);
     ap.container.classList.add('blog-player');
     ap.container.id = 'blog-music-player';
     host.dataset.ready = 'true';
@@ -909,12 +987,16 @@
       ap.audio.currentTime = Math.max(0, Math.min(ap.audio.duration, time));
     });
     for (const name of ['play', 'pause', 'ended', 'error', 'timeupdate', 'loadedmetadata', 'listswitch', 'listshow', 'listhide']) ap.on(name, updateMusicPlayer);
+    ap.on('timeupdate', () => {
+      if (!musicState.saveTimer) musicState.saveTimer = window.setTimeout(() => { musicState.saveTimer = null; saveMusicState(); }, 2500);
+    });
     ap.on('lrcshow', () => { settings.set({ musicLrc: 'on' }); updateMusicPlayer(); });
     ap.on('lrchide', () => { settings.set({ musicLrc: 'off' }); updateMusicPlayer(); });
     musicState.observer = new MutationObserver(updateMusicPlayer);
     musicState.observer.observe(ap.container, { attributes: true, attributeFilter: ['class'] });
     if (ap.template.lrc) musicState.observer.observe(ap.template.lrc, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     updateMusicPlayer();
+    restoreMusicState(ap);
     if (musicState.playRequested) {
       musicState.playRequested = false;
       Promise.resolve(ap.play()).catch(() => {});
@@ -967,6 +1049,7 @@
       mini: String(music.mini !== false),
       theme: getComputedStyle(root).getPropertyValue('--primary').trim(),
     };
+    if (music.api) attributes.api = `${music.api}?server=:server&type=:type&id=:id&r=:r`;
     Object.entries(attributes).forEach(([key, value]) => host.setAttribute(key, value));
     musicState.host = host;
     document.body.appendChild(host);
@@ -1014,6 +1097,9 @@
       musicState.host?.remove();
       musicState.host = null;
       musicState.playRequested = false;
+      musicState.restored = false;
+      if (musicState.saveTimer) { clearTimeout(musicState.saveTimer); musicState.saveTimer = null; }
+      try { sessionStorage.removeItem(MUSIC_STATE_KEY); } catch { /* 忽略 */ }
     } else {
       updateMusicPlayer();
       if (musicState.initialized) scheduleMusic();
@@ -1031,6 +1117,7 @@
   function initMusic() {
     musicState.initialized = true;
     window.addEventListener('resize', updateMusicPlayer, { passive: true });
+    window.addEventListener('pagehide', saveMusicState);
     const wrap = $('#toast-wrap');
     if (wrap && 'ResizeObserver' in window) new ResizeObserver(updateMusicPlayer).observe(wrap);
     syncMusic();
@@ -1039,17 +1126,19 @@
 
 
   /** 评论区进入视口时才加载评论系统，减少首屏开销 */
-  function initComments() {
+  function initComments(signal = pageController?.signal) {
     const box = $('#comment-box');
     const provider = box && box.dataset.provider;
     const cfg = CONFIG.comments || {};
     const load = async () => {
+      if (signal?.aborted) return;
       try {
         if (provider === 'waline') {
           const w = cfg.waline || {};
           loadStyle('/vendor/@waline/client@3.16.2/dist/waline.css');
           const { init } = await import('/vendor/@waline/client@3.16.2/dist/waline.js');
-          init({
+          if (signal?.aborted) return;
+          pageState.comment = init({
             el: box,
             serverURL: w.server_url,
             path: box.dataset.path,
@@ -1059,7 +1148,7 @@
             meta: w.meta,
             login: w.login,
             pageSize: w.page_size,
-            pageview: Boolean(w.pageview),
+            pageview: w.pageview ? POST_PAGEVIEW : false,
             comment: true,
           });
         } else if (provider === 'giscus') {
@@ -1078,7 +1167,7 @@
           document.addEventListener('blog:theme', (e) => {
             const frame = $('iframe.giscus-frame');
             if (frame) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: e.detail.dark ? 'dark' : 'light' } } }, 'https://giscus.app');
-          });
+          }, { signal });
         }
       } catch {
         box.textContent = t('comment_failed');
@@ -1093,21 +1182,32 @@
           }
         }, { rootMargin: '400px' });
         io.observe(box);
+        signal?.addEventListener('abort', () => io.disconnect(), { once: true });
       } else load();
     }
-    // 没有评论区的页面也需要 Waline 统计阅读量
-    const counters = $$('.waline-pageview-count');
-    if (counters.length && cfg.provider === 'waline' && cfg.waline && cfg.waline.pageview && !box) {
-      import('/vendor/@waline/client@3.16.2/dist/pageview.js')
-        .then(({ pageviewCount }) => pageviewCount({ serverURL: cfg.waline.server_url, path: location.pathname, update: false }))
-        .catch(() => {});
-    }
+    countPageview(Boolean(box), signal);
+  }
+
+  /**
+   * 每次浏览累加全站访问量（路径 /）；没有评论区的页面另外读取文章阅读量，有评论区时由 Waline 自行累加。
+   * @param {boolean} hasComments 当前页面是否有评论区
+   * @param {AbortSignal} signal 离开页面时取消
+   */
+  function countPageview(hasComments, signal) {
+    const { provider, waline } = CONFIG.comments || {};
+    if (provider !== 'waline' || !waline?.pageview || !$('.waline-pageview-count')) return;
+    import('/vendor/@waline/client@3.16.2/dist/pageview.js').then(({ pageviewCount }) => {
+      if (signal?.aborted) return;
+      const serverURL = waline.server_url;
+      if ($(SITE_PAGEVIEW)) pageviewCount({ serverURL, path: '/', selector: SITE_PAGEVIEW });
+      if (!hasComments && $(POST_PAGEVIEW)) pageviewCount({ serverURL, selector: POST_PAGEVIEW, update: false });
+    }).catch(() => {});
   }
 
   /* ---------------- 页脚与小功能 ---------------- */
 
   /** 页脚运行时间、侧栏运行天数与字数彩蛋 */
-  function initFooter() {
+  function initFooter(signal = pageController?.signal) {
     const since = new Date(`${CONFIG.since}-01-01T00:00:00`);
     const runtime = $('#runtime');
     const days = $$('.runtime-days');
@@ -1121,7 +1221,10 @@
       days.forEach((el) => { el.textContent = t('days', { d }); });
     };
     tick();
-    if (runtime) setInterval(tick, 1000);
+    if (runtime) {
+      pageState.footerTimer = setInterval(tick, 1000);
+      signal?.addEventListener('abort', () => { clearInterval(pageState.footerTimer); pageState.footerTimer = null; }, { once: true });
+    }
 
     const words = $('.footer-words');
     if (words) {
@@ -1146,7 +1249,7 @@
       write(localStorage, 'blog-welcomed', '1');
     }
     if (FEATURES.cookie_notice && !read(sessionStorage, 'blog-cookie')) {
-      setTimeout(() => toast(t('cookie'), { action: t('cookie_action'), onAction: () => { location.href = '/license/'; }, duration: 6000 }), 3000);
+      setTimeout(() => toast(t('cookie'), { action: t('cookie_action'), onAction: () => { if (FEATURES.soft_nav) navigate('/license/'); else location.href = '/license/'; }, duration: 6000 }), 3000);
       write(sessionStorage, 'blog-cookie', '1');
     }
   }
@@ -1233,13 +1336,16 @@
         if (!toc || !toc.getClientRects().length) openModal($('#toc-modal'));
         else toc.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
       },
-      'scroll-down': () => window.scrollTo({ top: $('#banner').offsetHeight - 50, behavior: reducedMotion.matches ? 'auto' : 'smooth' }),
+      'scroll-down': () => { const banner = $('#banner'); if (banner) window.scrollTo({ top: banner.offsetHeight - 50, behavior: reducedMotion.matches ? 'auto' : 'smooth' }); },
       reward: () => { const q = $('.reward-qrs'); q.hidden = !q.hidden; },
     };
     document.addEventListener('click', (e) => {
       const el = e.target.closest('[data-action]');
       if (el && actions[el.dataset.action]) actions[el.dataset.action](e);
       if (e.target.classList.contains('modal')) closeAll();
+      if (e.target.closest('#drawer a, #toc-modal a')) closeAll();
+      const submenu = e.target.closest('.has-children > .menu-link');
+      if (submenu) submenu.parentElement.classList.toggle('open');
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeAll();
@@ -1255,12 +1361,6 @@
       else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    // 抽屉内点击链接后自动关闭
-    $$('#drawer a').forEach((a) => a.addEventListener('click', closeAll));
-    // 点击浮层目录中的条目后收起
-    $$('#toc-modal a').forEach((a) => a.addEventListener('click', closeAll));
-    // 移动端二级菜单点击展开
-    $$('.has-children > .menu-link').forEach((btn) => btn.addEventListener('click', () => btn.parentElement.classList.toggle('open')));
   }
 
   /** Material 点击水波纹：仅在 md2 风格且未关闭动画时生效 */
@@ -1281,8 +1381,271 @@
     }, { passive: true });
   }
 
-  /** 页面入口 */
-  function init() {
+  /** 判断点击是否应交给软导航处理。 */
+  function canSoftNavigate(event) {
+    if (!FEATURES.soft_nav || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
+    const anchor = event.target.closest?.('a[href]');
+    if (!anchor || anchor.target || anchor.hasAttribute('download')) return null;
+    let url;
+    try { url = new URL(anchor.href, location.href); } catch { return null; }
+    if (url.origin !== location.origin || !/(?:\/|\.html)$/i.test(url.pathname)) return null;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return null;
+    return url;
+  }
+
+  /** 显示或隐藏软导航的短暂加载提示。 */
+  function setNavigationProgress(loading) {
+    const bar = $('#progress-bar');
+    if (!bar) return;
+    if (navigationProgressTimer) { clearTimeout(navigationProgressTimer); navigationProgressTimer = null; }
+    if (!loading) { bar.classList.remove('soft-nav-loading'); bar.style.removeProperty('width'); return; }
+    navigationProgressTimer = setTimeout(() => {
+      bar.classList.add('soft-nav-loading');
+      bar.style.width = '35%';
+    }, 150);
+  }
+
+  /** 读取主脚本与主样式的部署指纹，版本变化时回退整页加载。 */
+  function mainAsset(documentLike, extension) {
+    const link = extension === 'css'
+      ? documentLike.querySelector('link[rel="stylesheet"][href*="/assets/main"]')
+      : documentLike.querySelector('script[src*="/assets/main"]');
+    if (!link) return '';
+    try { return new URL(link.getAttribute(extension === 'css' ? 'href' : 'src'), location.href).pathname; } catch { return ''; }
+  }
+
+  /** 将目标页面的元信息、结构化数据与订阅链接同步到当前 head。 */
+  function syncHead(target) {
+    document.title = target.title;
+    const selectors = [
+      'meta[name="description"]', 'meta[name="keywords"]',
+      'meta[property^="og:"]', 'meta[name^="twitter:"]',
+      'link[rel="canonical"]', 'link[rel="alternate"][type*="atom"]',
+      'script[type="application/ld+json"]',
+    ];
+    selectors.forEach((selector) => {
+      document.querySelectorAll(selector).forEach((node) => node.remove());
+      target.querySelectorAll(selector).forEach((node) => document.head.appendChild(node.cloneNode(true)));
+    });
+  }
+
+  /** 解码 Cloudflare 邮箱保护，兼容软切换后新插入的链接。 */
+  function decodeCloudflareEmails(scope = document) {
+    scope.querySelectorAll('[data-cfemail], a[href*="/cdn-cgi/l/email-protection#"]').forEach((node) => {
+      const encoded = node.dataset.cfemail || (node.getAttribute('href') || '').split('#')[1];
+      if (!encoded || encoded.length < 4) return;
+      try {
+        const key = parseInt(encoded.slice(0, 2), 16);
+        let email = '';
+        for (let i = 2; i < encoded.length; i += 2) email += String.fromCharCode(parseInt(encoded.slice(i, i + 2), 16) ^ key);
+        if (!email.includes('@')) return;
+        if (node.tagName === 'A') node.href = `mailto:${email}`;
+        if (node.dataset.cfemail) node.textContent = email;
+      } catch { /* 非法编码保持原样 */ }
+    });
+  }
+
+  /** 根据当前路径同步顶栏与抽屉导航的 active 状态。 */
+  function syncNavigationActive(path) {
+    const active = (href) => (href === '/' ? path === '/' || /^\/page\//.test(path) : path.startsWith(href));
+    $$('.menu-item.open').forEach((item) => item.classList.remove('open'));
+    $$('.menu-item > a[href]').forEach((link) => link.parentElement.classList.toggle('active', active(link.getAttribute('href'))));
+    $$('#drawer a.drawer-link[href]').forEach((link) => {
+      const on = active(link.getAttribute('href'));
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  /** 执行目标横幅附带的内联脚本，DOMParser 产生的 script 默认不会执行。 */
+  function runBannerScript(targetBanner) {
+    const script = targetBanner?.nextElementSibling;
+    if (!script || script.tagName !== 'SCRIPT' || script.src) return;
+    const clone = document.createElement('script');
+    clone.textContent = script.textContent;
+    document.body.appendChild(clone);
+    clone.remove();
+  }
+
+  /** 替换一个页面区域；缺失区域会同步移除旧节点。 */
+  function replacePageNode(selector, target) {
+    const current = document.querySelector(selector);
+    const incoming = target.querySelector(selector);
+    if (current) current.replaceWith(incoming ? incoming.cloneNode(true) : document.createComment(`${selector} removed`));
+    else if (incoming) {
+      const clone = incoming.cloneNode(true);
+      if (selector === '#banner') document.querySelector('.page-wrap')?.before(clone);
+      else if (selector === '.site-footer') document.querySelector('#rightside')?.before(clone);
+      else document.body.appendChild(clone);
+    }
+  }
+
+  /** 播报页面标题并把焦点移到新的主内容。 */
+  function announcePage() {
+    const live = navLive();
+    live.textContent = t('nav_loaded', { title: document.title });
+    const main = $('#main');
+    if (main) {
+      main.tabIndex = -1;
+      main.style.outline = 'none';
+      main.focus({ preventScroll: true });
+    }
+  }
+
+  /** 获取软导航无障碍播报区域。 */
+  function navLive() {
+    let live = $('#blog-nav-live');
+    if (!live) {
+      live = document.createElement('div');
+      live.id = 'blog-nav-live';
+      live.className = 'soft-nav-live';
+      live.setAttribute('aria-live', 'polite');
+      document.body.appendChild(live);
+    }
+    return live;
+  }
+
+  /** 解码 URL 片段，遇到非法百分号编码时保留原值。 */
+  function decodeHash(hash) {
+    try { return decodeURIComponent(hash); } catch { return hash; }
+  }
+
+  /** 软切换页面并在失败时回退浏览器整页跳转。 */
+  async function navigate(url, options = {}) {
+    const targetUrl = new URL(url, location.href);
+    const targetPath = targetUrl.pathname + targetUrl.search;
+    if (!options.pop && targetPath === location.pathname + location.search && !targetUrl.hash) {
+      closeAll();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    closeAll();
+    navigationController?.abort();
+    const controller = new AbortController();
+    navigationController = controller;
+    if (!options.pop) history.replaceState({ ...(history.state || {}), path: location.pathname + location.search, scrollY: window.scrollY }, '', location.href);
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    setNavigationProgress(true);
+    navLive().textContent = t('nav_loading');
+    try {
+      const response = await fetch(targetUrl.href, { signal: controller.signal, headers: { Accept: 'text/html' } });
+      const type = response.headers.get('content-type') || '';
+      if (response.status !== 200 || !type.toLowerCase().includes('text/html') || new URL(response.url).origin !== location.origin) throw new Error('navigation response');
+      const html = await response.text();
+      const parsed = new DOMParser().parseFromString(html, 'text/html');
+      if (!parsed.querySelector('#main') || mainAsset(parsed, 'js') !== mainAsset(document, 'js') || mainAsset(parsed, 'css') !== mainAsset(document, 'css')) throw new Error('navigation assets');
+      const styles = [...parsed.querySelectorAll('link[rel="stylesheet"][href]')];
+      const targetStyles = new Set(styles.map((style) => new URL(style.getAttribute('href'), targetUrl.href).href));
+      for (const style of styles) {
+        const href = new URL(style.getAttribute('href'), targetUrl.href).href;
+        if (!$$('link[rel="stylesheet"]').some((item) => item.href === href)) {
+          const ok = await loadStyle(href, /highlight|code-theme|hljs/i.test(href));
+          if (!ok) throw new Error('navigation stylesheet');
+        }
+      }
+      if (navigationController !== controller) return;
+      const oldBootScript = $('#banner')?.nextElementSibling;
+      if (oldBootScript?.matches('script:not([src])')) oldBootScript.remove();
+      const expanded = $('#rightside')?.classList.contains('expand');
+      const scrollY = options.pop ? Number(options.scrollY) || 0 : 0;
+      pageState.comment?.destroy?.();
+      pageState.comment = null;
+      pageController?.abort();
+      replacePageNode('#banner', parsed);
+      replacePageNode('.page-wrap', parsed);
+      replacePageNode('.site-footer', parsed);
+      replacePageNode('#rightside', parsed);
+      replacePageNode('#toc-modal', parsed);
+      $('#rightside')?.classList.toggle('expand', Boolean(expanded));
+      $$('link[rel="stylesheet"]').filter((link) => /(?:hljs|code-theme)/i.test(link.href) && !targetStyles.has(link.href)).forEach((link) => link.remove());
+      document.body.className = parsed.body.className;
+      syncHead(parsed);
+      syncNavigationActive(targetUrl.pathname);
+      decodeCloudflareEmails(document);
+      runBannerScript(parsed.querySelector('#banner'));
+      if (options.pop) history.replaceState({ ...(history.state || {}), path: targetPath, scrollY }, '', targetUrl.href);
+      else history.pushState({ path: targetPath, scrollY: 0 }, '', targetUrl.href);
+      lastNavigationPath = targetPath;
+      initCodeBlocks();
+      const hash = options.pop ? '' : decodeHash(targetUrl.hash.slice(1));
+      const anchor = hash && document.getElementById(hash);
+      if (anchor) anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else window.scrollTo({ top: scrollY, behavior: 'instant' });
+      initPage();
+      const wrap = $('.page-wrap');
+      wrap.classList.add('soft-nav-enter');
+      wrap.addEventListener('animationend', () => wrap.classList.remove('soft-nav-enter'), { once: true });
+      announcePage();
+    } catch {
+      if (navigationController !== controller) return;
+      navLive().textContent = t('nav_failed');
+      if (options.pop) location.reload();
+      else location.assign(targetUrl.href);
+    } finally {
+      clearTimeout(timeout);
+      if (navigationController === controller) { navigationController = null; setNavigationProgress(false); }
+    }
+  }
+
+  /** 把滚动位置写入当前历史记录；页面切换途中与浮层打开时的位置不可信，不保存。 */
+  function saveScroll() {
+    if (activeOverlay || navigationController || location.pathname + location.search !== lastNavigationPath) return;
+    history.replaceState({ ...(history.state || {}), path: lastNavigationPath, scrollY: window.scrollY }, '', location.href);
+  }
+
+  /** 接管站内链接、前进后退与滚动位置；刷新或从外站返回时先恢复离开前的位置。 */
+  function initSoftNavigation() {
+    if (!FEATURES.soft_nav) return;
+    const type = performance.getEntriesByType('navigation')[0]?.type;
+    const savedScroll = Number(history.state?.scrollY) || 0;
+    history.scrollRestoration = 'manual';
+    if (savedScroll && (type === 'reload' || type === 'back_forward')) window.scrollTo({ top: savedScroll, behavior: 'instant' });
+    document.addEventListener('click', (event) => {
+      const url = canSoftNavigate(event);
+      if (!url) return;
+      event.preventDefault();
+      navigate(url);
+    });
+    window.addEventListener('popstate', (event) => {
+      clearTimeout(scrollSaveTimer);
+      const scrollY = Number(event.state?.scrollY) || 0;
+      if (location.pathname + location.search !== lastNavigationPath) {
+        navigate(location.href, { pop: true, scrollY });
+        return;
+      }
+      navigationController?.abort();
+      navigationController = null;
+      setNavigationProgress(false);
+      const anchor = !event.state && document.getElementById(decodeHash(location.hash.slice(1)));
+      if (anchor) anchor.scrollIntoView({ block: 'start' });
+      else window.scrollTo({ top: scrollY, behavior: 'instant' });
+    });
+    window.addEventListener('scroll', () => {
+      clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = setTimeout(saveScroll, 120);
+    }, { passive: true });
+    window.addEventListener('pagehide', saveScroll);
+  }
+
+  /** 初始化当前页面的短生命周期组件，离开页面时统一取消。 */
+  function initPage() {
+    pageController?.abort();
+    pageController = new AbortController();
+    pageState.comment?.destroy?.();
+    pageState.comment = null;
+    syncMusic();
+    initToc();
+    initScroll(pageController.signal);
+    initBanner(pageController.signal);
+    initReveal(pageController.signal);
+    initComments(pageController.signal);
+    initFooter(pageController.signal);
+    setTimeout(() => document.dispatchEvent(new CustomEvent('blog:page', { detail: { path: location.pathname } })), 0);
+  }
+
+  /** 页面入口：只注册一次的全局交互与当前页面组件分开初始化。 */
+  function initOnce() {
     updateViewport();
     window.visualViewport?.addEventListener('resize', updateViewport);
     window.visualViewport?.addEventListener('scroll', updateViewport);
@@ -1294,23 +1657,20 @@
     initSettingsPanel();
     initActions();
     initMusic();
-    initToc();
-    initScroll();
-    initBanner();
-    initCodeBlocks();
     initLightbox();
     initShare();
-    initReveal();
     initSearch();
-    initComments();
-    initFooter();
+    syncNavigationActive(location.pathname);
     const deferred = [initWelcome, initDevtoolsTip, initCopyTip, initPrefetch, initRipple];
     deferred.forEach((callback) => {
       if (window.requestIdleCallback) window.requestIdleCallback(callback, { timeout: 2000 });
       else window.setTimeout(callback, 0);
     });
+    initCodeBlocks();
+    initSoftNavigation();
+    initPage();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initOnce);
+  else initOnce();
 })();
