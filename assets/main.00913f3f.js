@@ -710,6 +710,8 @@
       timer = setTimeout(() => runSearch(input.value, sequence), 180);
     });
     result.addEventListener('click', (e) => {
+      const item = e.target.closest('.search-item');
+      if (item && item.hash && item.pathname === location.pathname) closeAll();
       if (!e.target.closest('.search-retry')) return;
       const sequence = ++searchSequence;
       const query = input.value;
@@ -803,7 +805,7 @@
   /* ---------------- 音乐 ---------------- */
 
   const MUSIC_STATE_KEY = 'blog-music-state';
-  const musicState = { host: null, ap: null, resources: null, observer: null, cancelStart: null, initialized: false, playRequested: false, saveTimer: null, restored: false };
+  const musicState = { host: null, ap: null, resources: null, observer: null, cancelStart: null, initialized: false, playRequested: false, saveTimer: null, restored: false, resumeOnShow: false };
 
   /** 保存当前歌曲与进度，供整页刷新后恢复。 */
   function saveMusicState() {
@@ -816,7 +818,7 @@
     try {
       sessionStorage.setItem(MUSIC_STATE_KEY, JSON.stringify({
         playlist: String(CONFIG.music.id), song: String(identity), time: Number(ap.audio.currentTime) || 0,
-        playing: !ap.audio.paused && !ap.audio.ended,
+        playing: musicState.resumeOnShow || (!ap.audio.paused && !ap.audio.ended),
       }));
     } catch { /* 存储不可用时忽略 */ }
   }
@@ -836,7 +838,31 @@
       if (ap.list.index === index && saved.time > 0 && saved.time < audio.duration) audio.currentTime = saved.time;
     };
     audio.addEventListener('loadedmetadata', seek, { once: true });
-    if (saved.playing) audio.play().catch(() => {});
+    if (saved.playing) playMusic();
+  }
+
+  /** 开始播放；页面在后台时只记下意图，回到前台再播放。 */
+  function playMusic() {
+    if (document.hidden && CONFIG.music.pauseHidden) {
+      musicState.resumeOnShow = true;
+      return;
+    }
+    Promise.resolve(musicState.ap?.play()).catch(() => {});
+  }
+
+  /** 页面进入后台（切换标签页、锁屏、切到其他应用）时自动暂停，回到前台继续；访客自己暂停的不会恢复。 */
+  function pauseMusicInBackground() {
+    const { ap } = musicState;
+    if (!ap) return;
+    if (document.hidden) {
+      if (ap.audio.paused || ap.audio.ended) return;
+      musicState.resumeOnShow = true;
+      saveMusicState();
+      ap.pause();
+    } else if (musicState.resumeOnShow) {
+      musicState.resumeOnShow = false;
+      playMusic();
+    }
   }
 
   /** 优先使用访客选择，首次来访使用站点的背景音乐默认开关。 */
@@ -921,7 +947,7 @@
       if (failures < limit) {
         ap.pause();
         ap.skipForward();
-        ap.play();
+        playMusic();
         return;
       }
       failures = 0;
@@ -999,7 +1025,7 @@
     restoreMusicState(ap);
     if (musicState.playRequested) {
       musicState.playRequested = false;
-      Promise.resolve(ap.play()).catch(() => {});
+      playMusic();
     }
   }
 
@@ -1011,7 +1037,7 @@
     if (musicState.ap) {
       if (userAction) {
         musicState.playRequested = false;
-        Promise.resolve(musicState.ap.play()).catch(() => {});
+        playMusic();
       }
       return;
     }
@@ -1098,6 +1124,7 @@
       musicState.host = null;
       musicState.playRequested = false;
       musicState.restored = false;
+      musicState.resumeOnShow = false;
       if (musicState.saveTimer) { clearTimeout(musicState.saveTimer); musicState.saveTimer = null; }
       try { sessionStorage.removeItem(MUSIC_STATE_KEY); } catch { /* 忽略 */ }
     } else {
@@ -1118,6 +1145,7 @@
     musicState.initialized = true;
     window.addEventListener('resize', updateMusicPlayer, { passive: true });
     window.addEventListener('pagehide', saveMusicState);
+    if (CONFIG.music?.pauseHidden) document.addEventListener('visibilitychange', pauseMusicInBackground);
     const wrap = $('#toast-wrap');
     if (wrap && 'ResizeObserver' in window) new ResizeObserver(updateMusicPlayer).observe(wrap);
     syncMusic();
@@ -1511,6 +1539,19 @@
     try { return decodeURIComponent(hash); } catch { return hash; }
   }
 
+  /**
+   * 展开目标所在（或目标内部）的折叠内容，例如从搜索结果进入较早的更新日志。
+   * @param {string} hash 地址中的片段，可带 #
+   * @returns {HTMLElement|null} 目标元素
+   */
+  function openHashTarget(hash) {
+    const id = decodeHash(hash.replace(/^#/, ''));
+    const target = id ? document.getElementById(id) : null;
+    const details = target && (target.closest('details') || $('details', target));
+    if (details) details.open = true;
+    return target;
+  }
+
   /** 软切换页面并在失败时回退浏览器整页跳转。 */
   async function navigate(url, options = {}) {
     const targetUrl = new URL(url, location.href);
@@ -1568,9 +1609,8 @@
       else history.pushState({ path: targetPath, scrollY: 0 }, '', targetUrl.href);
       lastNavigationPath = targetPath;
       initCodeBlocks();
-      const hash = options.pop ? '' : decodeHash(targetUrl.hash.slice(1));
-      const anchor = hash && document.getElementById(hash);
-      if (anchor) anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
+      const anchor = openHashTarget(targetUrl.hash);
+      if (anchor && !options.pop) anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
       else window.scrollTo({ top: scrollY, behavior: 'instant' });
       initPage();
       const wrap = $('.page-wrap');
@@ -1667,6 +1707,8 @@
       else window.setTimeout(callback, 0);
     });
     initCodeBlocks();
+    openHashTarget(location.hash);
+    window.addEventListener('hashchange', () => openHashTarget(location.hash));
     initSoftNavigation();
     initPage();
   }
