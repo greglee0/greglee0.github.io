@@ -3,9 +3,45 @@
   <title>AIDE+ 更新日志</title>
   <link href="https://blog.greglee.cn/aide-plus/atom.xml" rel="self"/>
   <link href="https://blog.greglee.cn/aide-plus/"/>
-  <updated>2026-12-18T23:50:49.000Z</updated>
+  <updated>2026-12-21T13:33:55.000Z</updated>
   <id>https://blog.greglee.cn/aide-plus/</id>
   <author><name>铭记</name></author>
+  <entry>
+    <title>2.3.5.8-alpha7</title>
+    <link href="https://blog.greglee.cn/aide-plus/#release-2-3-5-8-alpha7"/>
+    <id>https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha7</id>
+    <published>2026-12-21T13:33:55.000Z</published>
+    <updated>2026-12-21T13:33:55.000Z</updated>
+    <summary>用户协议更新（需要重新同意），新增可选的使用统计；修复 Android 17 上装不了 NDK、AI 助手选的附件不显示。</summary>
+    <content type="html"><![CDATA[<blockquote>
+<p>本版重点：用户协议更新（需要重新同意），新增可选的使用统计；修复 Android 17 上装不了 NDK、AI 助手选的附件不显示。</p>
+</blockquote>
+<h4 id="release-2-3-5-8-alpha7-新增">新增</h4>
+<ul>
+<li>安装包核对：启动后在后台核对应用自身的签名证书与 SHA-256，两项都与官方发布不一致时记进日志。<ul>
+<li>SHA-256 与该版本发布页的 SHA256SUMS.txt 对照，每次安装只算一次；关闭自动检查更新后不联网对照。</li>
+</ul>
+</li>
+<li>使用统计：可选，默认关闭。在初始设置或 设置 › 关于 里打开后，只发送随机编号、应用版本与机型，用来统计安装量和在线人数。<ul>
+<li>不读取设备标识，不发送代码、文件与项目名；切到后台就停，关闭后本机的编号随即删除。</li>
+</ul>
+</li>
+</ul>
+<h4 id="release-2-3-5-8-alpha7-改进">改进</h4>
+<ul>
+<li>崩溃页：非官方安装包崩溃时，顶部提示这次崩溃可能不是官方 AIDE+ 引起的，并给出官网地址。</li>
+<li>崩溃日志：写明签名与安装包 SHA-256 的核对结果，反馈问题时能看出装的是不是官方版本。</li>
+<li>官网：地址换成 <a href="https://aide.eu.org/，设置" target="_blank" rel="noopener external nofollow">https://aide.eu.org/，设置</a> › 关于 里的链接已更新。</li>
+<li>用户协议：说明源代码现已不公开，写明使用统计发送的内容；条款更新后启动时会请你重新同意。</li>
+<li>内置组件：签名、加密与界面库升级到正式版（apksig 9.5.3、BouncyCastle 1.87、Material 1.14.0），修复旧版已知的安全问题。</li>
+</ul>
+<h4 id="release-2-3-5-8-alpha7-修复">修复</h4>
+<ul>
+<li>原生工具链：Android 17 上安装或启用 NDK 时 ndk-build 报 Operation not permitted、装不上的问题。</li>
+<li>AI 附件：选图片或文档期间应用被系统回收，回来后附件不显示、助手页点不动；正在换对话时选的附件也不再丢。</li>
+</ul>
+]]></content>
+  </entry>
   <entry>
     <title>2.3.5.8-alpha6</title>
     <link href="https://blog.greglee.cn/aide-plus/#release-2-3-5-8-alpha6"/>
@@ -674,23 +710,6 @@
 <li>内置终端：系统 Shell 可直接使用内置的 zsh，自带彩色提示符、Git 分支与菜单式补全；新装的 Termux / Linux 环境自动换成所选软件源镜像。</li>
 <li>AI 助手：外部客户端或终端直接改过的文件会自动重新载入并重新分析，查错误时等分析完成再返回结果。</li>
 <li>布局与资源：可视化设计器打开和切换布局明显变快；菜单、颜色、Preference、导航、动画、字体 XML 可直接预览；文件列表正确显示矢量图缩略图，白色图标自动加底色。</li>
-</ul>
-]]></content>
-  </entry>
-  <entry>
-    <title>2.3.5.7-alpha01</title>
-    <link href="https://blog.greglee.cn/aide-plus/#release-2-3-5-7-alpha01"/>
-    <id>https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.7-alpha01</id>
-    <published>2026-11-08T15:48:53.000Z</published>
-    <updated>2026-11-08T15:48:53.000Z</updated>
-    <summary>Compose 项目 · Java 控制台 · libGDX 模板 · 工具链下载 · 编辑器 · 更新检查</summary>
-    <content type="html"><![CDATA[<ul>
-<li>Compose 项目：新建项目中新增 Kotlin + Jetpack Compose 模板，可直接创建使用 Compose 编写界面的 Android 项目。</li>
-<li>Java 控制台：创建项目时可填写包名，入口类会放入对应的包目录，不再只能使用默认包。</li>
-<li>libGDX 模板：更新游戏框架与原生库，补齐项目配置，同时检查其他内置模板的构建兼容性。</li>
-<li>工具链下载：NDK / CMake 管理新增“下载源”，可选择内置或自定义 GitHub 镜像，连接失败时尝试官方直连。</li>
-<li>编辑器：修复输入代码后，类型名、字段名和方法名的高亮短暂消失再出现的问题。</li>
-<li>更新检查：版本号不再附带日期，兼容旧版本升级，并修复同一版本重复提示更新的问题。</li>
 </ul>
 ]]></content>
   </entry>
