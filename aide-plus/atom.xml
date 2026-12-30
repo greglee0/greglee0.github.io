@@ -3,9 +3,57 @@
   <title>AIDE+ 更新日志</title>
   <link href="https://blog.greglee.cn/aide-plus/atom.xml" rel="self"/>
   <link href="https://blog.greglee.cn/aide-plus/"/>
-  <updated>2026-12-29T00:51:53.000Z</updated>
+  <updated>2026-12-30T01:49:43.000Z</updated>
   <id>https://blog.greglee.cn/aide-plus/</id>
   <author><name>铭记</name></author>
+  <entry>
+    <title>2.3.5.8-alpha9</title>
+    <link href="https://blog.greglee.cn/aide-plus/#release-2-3-5-8-alpha9"/>
+    <id>https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.8-alpha9</id>
+    <published>2026-12-30T01:49:43.000Z</published>
+    <updated>2026-12-30T01:49:43.000Z</updated>
+    <summary>混淆规则可以像表单一样编辑；从类的声明再跳转时列出用法，不再跳进混淆规则文件。</summary>
+    <content type="html"><![CDATA[<blockquote>
+<p>本版重点：混淆规则可以像表单一样编辑；从类的声明再跳转时列出用法，不再跳进混淆规则文件。</p>
+</blockquote>
+<h4 id="release-2-3-5-8-alpha9-新增">新增</h4>
+<ul>
+<li>混淆规则可视化编辑：打开 .pro 文件点“预览”，按用途列出每条规则，可以直接新增、修改和删除。<ul>
+<li>新增时有常用写法可选，例如保留一个类或包、保留枚举与 Parcelable、去掉 Log 调用、崩溃堆栈保留行号。</li>
+<li>只改动选中的那一条，别的规则、注释和空行保持原样，改错了可以在编辑器里撤销。</li>
+</ul>
+</li>
+<li>插件用到的接口：安装前和插件详情里会列出它的代码用到了哪些接口，如联网、运行程序、写入文件。<ul>
+<li>同时列出插件带的模板说明和可调整的设置。</li>
+<li>已装的插件版本有严重安全问题时，打开 AIDE+ 会提醒你，可以一键更新或先停用。</li>
+</ul>
+</li>
+<li>构建插件配置页：模块属性和 Gradle 可视化编辑底部新增“构建插件”分组，插件可以放自己的快速配置页。<ul>
+<li>保护插件按实际项目类型显示，已保存的配置仍能查看；修改先进入模块草稿，再统一保存。</li>
+</ul>
+</li>
+</ul>
+<h4 id="release-2-3-5-8-alpha9-改进">改进</h4>
+<ul>
+<li>错误列表与单元测试：错误列表可按模块、主代码或单元测试筛选，主界面优先显示主代码错误。<ul>
+<li>运行单元测试可以选模块。测试库模块无需先打包应用，依赖库里的测试错误不会挡住当前模块。运行全部时分模块显示结果。</li>
+</ul>
+</li>
+<li>应用图标：换了新图标，桌面、初始设置和更新弹窗里都是新的。</li>
+<li>设置说明：更新了 MCP 服务、工具链、aapt1 和 Eclipse 编译器几项的说明，去掉已下线的 Termux 环境。</li>
+</ul>
+<h4 id="release-2-3-5-8-alpha9-修复">修复</h4>
+<ul>
+<li>跳转到定义：停在类自己的声明上再跳转时列出用法，不再跳进混淆规则或清单。<ul>
+<li>修复手机上分析 Gradle 脚本时出错，导致项目里的名称无法补全和跳转的问题。</li>
+</ul>
+</li>
+<li>Kotlin 补全：修复输入时补全列表反复消失又出现、一直闪烁的问题。</li>
+<li>Java 新语法：修复用 Eclipse 编译器时，记录类、switch 模式匹配和 Java 25 的模块导入无法编译的问题。</li>
+<li>保存文件：修复部分手机上编辑器保存了新内容，文件修改时间却仍停在上一次的问题。</li>
+</ul>
+]]></content>
+  </entry>
   <entry>
     <title>2.3.5.8-alpha8</title>
     <link href="https://blog.greglee.cn/aide-plus/#release-2-3-5-8-alpha8"/>
@@ -920,23 +968,6 @@
 <li>插件与模板：新建项目新增“插件”分类，Java 插件在编辑器里点运行即打包成 .aplug；内置模板随版本自动更新，改过的模板文件保留。</li>
 <li>界面：菜单重新分组，构建面板分初始化 / 依赖下载 / 构建日志三页；符号栏按键可自定义；终端可导入字体；图标库可在线搜索 iconfont.cn。</li>
 <li>更新与稳定性：应用内下载更新并校验大小、SHA-256 与签名；可填 GitHub 令牌避免 API 限流；新增“重新检查有错误的文件”；修复从首页进设置时的崩溃。</li>
-</ul>
-]]></content>
-  </entry>
-  <entry>
-    <title>2.3.5.7-alpha10</title>
-    <link href="https://blog.greglee.cn/aide-plus/#release-2-3-5-7-alpha10"/>
-    <id>https://github.com/AndroidIDE-CN/AIDE-Plus/releases/tag/2.3.5.7-alpha10</id>
-    <published>2026-11-10T19:21:10.000Z</published>
-    <updated>2026-11-10T19:21:10.000Z</updated>
-    <summary>新建项目 · 项目文件树 · 打包 · Lua 插件 · 编辑器 · 界面</summary>
-    <content type="html"><![CDATA[<ul>
-<li>新建项目：可把现有项目文件夹或 ZIP 存为自定义模板，包名、项目名自动换成占位符；模板详情页显示类型与用途说明；所选项目目录与首页、设置保持一致。</li>
-<li>项目文件树：文件列表页头可加入树形页面，支持项目 / Android 两种视图与定位当前文件（含正在预览的图片），长路径可左右拖动；可开启长按拖动移动文件。</li>
-<li>打包：debug 打包分组合并 DEX，只重做改动的部分；release 默认把 DEX 合并成尽量少的文件，可在设置中更改。</li>
-<li>Lua 插件：可添加新建项目模板、运行菜单里的工程动作和构建步骤，并能在终端里运行脚本；上次构建已停止时工程动作的输出正常显示。</li>
-<li>编辑器：终端与符号栏的回车、方向等按键改用图标；开启侧滑栏时隐藏右下角悬浮按钮；修复格式化、同步时符号栏可能崩溃。</li>
-<li>界面：从首页打开项目后文件列表进入该项目；系统弹窗按钮恢复原有宽度；标签页按下效果与深色模式下的模板预览配色更协调。</li>
 </ul>
 ]]></content>
   </entry>
